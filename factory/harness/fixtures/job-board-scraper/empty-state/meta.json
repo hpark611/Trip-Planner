@@ -1,0 +1,5 @@
+{
+  "url": "https://careers.northwind.example/jobs?department=nonexistent",
+  "statusCode": 200,
+  "scrapedAt": "2026-07-31T00:00:00.000Z"
+}

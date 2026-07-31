@@ -1,0 +1,9 @@
+{
+  "slug": "REPLACE-ME-actor-slug",
+  "extractor": "src/extractors/listing.js",
+  "fixtures": "harness/fixtures/REPLACE-ME-actor-slug",
+  "lastKnownGoodCase": "healthy",
+  "stage": "scaffold",
+  "publishTarget": "apify",
+  "notes": "Factory manifest. The harness, breakage generator and repair loop read this file to locate an actor's extraction module and its fixture set. Every actor must have one."
+}

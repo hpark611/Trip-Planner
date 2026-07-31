@@ -1,0 +1,9 @@
+{
+  "slug": "job-board-scraper",
+  "extractor": "src/extractors/jobs.js",
+  "fixtures": "harness/fixtures/job-board-scraper",
+  "lastKnownGoodCase": "healthy",
+  "stage": "prototype",
+  "publishTarget": "apify",
+  "notes": "Reference actor. Proving ground for the harness, breakage generator and repair loop. Not published."
+}

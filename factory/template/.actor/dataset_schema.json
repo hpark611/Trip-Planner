@@ -1,0 +1,31 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "itemId": { "type": "string" },
+            "title": { "type": "string" },
+            "url": { "type": "string" },
+            "price": { "type": "number" },
+            "scrapedAt": { "type": "string" },
+            "sourceUrl": { "type": "string" }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": ["title", "price", "url", "scrapedAt"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "title": { "label": "Title", "format": "text" },
+                    "price": { "label": "Price", "format": "number" },
+                    "url": { "label": "URL", "format": "link" },
+                    "scrapedAt": { "label": "Scraped at", "format": "date" }
+                }
+            }
+        }
+    }
+}

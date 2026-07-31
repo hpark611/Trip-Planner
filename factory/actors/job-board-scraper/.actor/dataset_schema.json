@@ -1,0 +1,36 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "jobId": { "type": "string" },
+            "title": { "type": "string" },
+            "company": { "type": "string" },
+            "location": { "type": "string" },
+            "department": { "type": "string" },
+            "url": { "type": "string" },
+            "salaryMin": { "type": "number" },
+            "salaryMax": { "type": "number" },
+            "employmentType": { "type": "string" }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Open roles",
+            "transformation": {
+                "fields": ["title", "company", "location", "salaryMin", "salaryMax", "url"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "title": { "label": "Title", "format": "text" },
+                    "company": { "label": "Company", "format": "text" },
+                    "location": { "label": "Location", "format": "text" },
+                    "salaryMin": { "label": "Salary min", "format": "number" },
+                    "salaryMax": { "label": "Salary max", "format": "number" },
+                    "url": { "label": "Posting", "format": "link" }
+                }
+            }
+        }
+    }
+}

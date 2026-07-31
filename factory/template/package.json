@@ -1,0 +1,20 @@
+{
+    "name": "replace-me-actor-slug",
+    "version": "0.1.0",
+    "type": "module",
+    "description": "REPLACE ME — one-line description matching .actor/actor.json",
+    "engines": {
+        "node": ">=18"
+    },
+    "dependencies": {
+        "apify": "^3.2.6",
+        "crawlee": "^3.11.5",
+        "cheerio": "^1.0.0"
+    },
+    "scripts": {
+        "start": "node src/main.js",
+        "test:local": "node ../../harness/run-local.js --actor $npm_package_name"
+    },
+    "author": "The Factory",
+    "license": "ISC"
+}

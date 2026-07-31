@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "REPLACE-ME-actor-slug",
+    "title": "REPLACE ME — <Target> Scraper",
+    "description": "One sentence, <=90 chars, leading with the noun a buyer searches for. Shown in store search results.",
+    "version": "0.1",
+    "buildTag": "latest",
+    "meta": {
+        "templateId": "factory-cheerio-list-v1"
+    },
+    "input": "./input_schema.json",
+    "dockerfile": "./Dockerfile",
+    "readme": "../README.md",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "environmentVariables": {}
+}

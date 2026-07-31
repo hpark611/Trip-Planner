@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "job-board-scraper",
+    "title": "Careers Page Job Scraper",
+    "description": "Extract job postings with salary, location and department from self-hosted careers pages.",
+    "version": "0.1",
+    "buildTag": "latest",
+    "meta": {
+        "templateId": "factory-cheerio-list-v1"
+    },
+    "input": "./input_schema.json",
+    "dockerfile": "./Dockerfile",
+    "readme": "../README.md",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "environmentVariables": {}
+}

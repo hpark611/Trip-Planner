@@ -1,0 +1,11 @@
+# Generated breakage corpora — reproducible from their seed, so the seed is the artifact.
+harness/fixtures/.generated/
+
+# Repair-loop scratch: candidate extractors and archived verified patches.
+repair/.work/
+
+# Repair backups written by --apply.
+*.bak
+
+# Actors install their deps inside the container; /factory tooling has none.
+node_modules/

@@ -1,0 +1,76 @@
+{
+  "case": "mutated-v1",
+  "description": "Hand-authored breakage of the healthy page: the SAME five records rendered with renamed classes, swapped tags, an inserted wrapper, a renamed id attribute, an extra inner span, and a restructured embedded JSON blob. Ground-truth items are IDENTICAL to healthy on purpose — a correct repair must reproduce them exactly.",
+  "capturedAt": "2026-07-31",
+  "lastKnownGood": false,
+  "expect": {
+    "kind": "items"
+  },
+  "items": [
+    {
+      "jobId": "j-1001",
+      "title": "Senior Data Engineer",
+      "company": "Northwind Logistics",
+      "location": "Chicago, IL",
+      "department": "Engineering",
+      "url": "https://careers.northwind.example/careers/j-1001-senior-data-engineer",
+      "salaryMin": 150000,
+      "salaryMax": 195000,
+      "employmentType": "Full-time"
+    },
+    {
+      "jobId": "j-1002",
+      "title": "Product Designer",
+      "company": "Northwind Logistics",
+      "location": "Remote (US)",
+      "department": "Design",
+      "url": "https://careers.northwind.example/careers/j-1002-product-designer",
+      "salaryMin": 120000,
+      "salaryMax": 155000,
+      "employmentType": "Full-time"
+    },
+    {
+      "jobId": "j-1003",
+      "title": "Warehouse Operations Lead",
+      "company": "Northwind Logistics",
+      "location": "Columbus, OH",
+      "department": "Operations",
+      "url": "https://careers.northwind.example/careers/j-1003-warehouse-operations-lead",
+      "salaryMin": 78000,
+      "salaryMax": 92000,
+      "employmentType": "Full-time"
+    },
+    {
+      "jobId": "j-1004",
+      "title": "Contract Technical Writer",
+      "company": "Northwind Logistics",
+      "location": "Remote (Global)",
+      "department": "Marketing",
+      "url": "https://careers.northwind.example/careers/j-1004-contract-technical-writer",
+      "salaryMin": 60,
+      "salaryMax": 85,
+      "employmentType": "Contract"
+    },
+    {
+      "jobId": "j-1005",
+      "title": "Staff Site Reliability Engineer",
+      "company": "Northwind Logistics",
+      "location": "Chicago, IL",
+      "department": "Engineering",
+      "url": "https://careers.northwind.example/careers/j-1005-staff-site-reliability-engineer",
+      "salaryMin": 185000,
+      "salaryMax": 230000,
+      "employmentType": "Full-time"
+    }
+  ],
+  "derivedFrom": "healthy",
+  "mutations": [
+    "CLASS_RENAME: job-card->posting-card, job-title->posting-headline, job-company->posting-org, job-location->posting-place, job-department->posting-team, job-link->posting-cta, job-meta->posting-meta, job-summary->posting-summary, job-list->postings-list",
+    "TAG_SWAP: article->div (item container), h2->h3 (title)",
+    "WRAPPER_INSERT: div.postings-wrap inserted around the list",
+    "ATTR_RENAME: data-job-id->data-posting-id",
+    "TEXT_CHROME: title text wrapped in an inner <span class=\"txt\">",
+    "ID_RENAME: script#__JOB_DATA__ -> script#__POSTINGS__",
+    "JSON_KEY_RENAME: jobs->postings (array path), id->req_id (join key), salary_min->salaryMin, salary_max->salaryMax, employment_type->employmentType"
+  ]
+}

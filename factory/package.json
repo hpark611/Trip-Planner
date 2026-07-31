@@ -1,0 +1,19 @@
+{
+    "name": "the-factory",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "Phase 0 tooling for The Factory: actor template, offline harness, breakage generator, auto-repair loop, provenance log.",
+    "engines": {
+        "node": ">=18"
+    },
+    "dependencies": {},
+    "scripts": {
+        "harness": "node harness/run-local.js",
+        "repair": "node repair/repair-loop.js",
+        "mutate": "node breakage-gen/mutate.js",
+        "proof": "node harness/run-local.js --actor job-board-scraper"
+    },
+    "//": "NO DEPENDENCIES, ON PURPOSE. Everything in /factory (harness, repair loop, breakage generator, provenance) runs on the Node stdlib alone so it works with egress blocked and with no node_modules. Actors under /factory/actors DO have deps (apify, crawlee, cheerio) — those are installed inside the actor container, and the harness never loads the code that imports them.",
+    "license": "UNLICENSED"
+}

@@ -1,0 +1,49 @@
+{
+    "title": "Input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "startUrls": {
+            "title": "Start URLs",
+            "type": "array",
+            "description": "Listing pages to scrape. Paste one or more URLs from the target site.",
+            "editor": "requestListSources",
+            "prefill": [
+                { "url": "https://example.com/listings?page=1" }
+            ]
+        },
+        "maxResults": {
+            "title": "Max results",
+            "type": "integer",
+            "description": "Stop after this many records. Keeps your bill predictable — you are charged per result.",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 100000,
+            "unit": "results"
+        },
+        "maxRequestsPerCrawl": {
+            "title": "Max requests per crawl",
+            "type": "integer",
+            "description": "Hard ceiling on pages fetched. Defaults to a value derived from Max results.",
+            "minimum": 1,
+            "sectionCaption": "Advanced",
+            "editor": "number"
+        },
+        "includeStats": {
+            "title": "Include run statistics record",
+            "type": "boolean",
+            "description": "Append one record summarising the run (pages, items, field misses). Useful for monitoring; turn off for a clean dataset.",
+            "default": true,
+            "sectionCaption": "Advanced"
+        },
+        "proxyConfiguration": {
+            "title": "Proxy configuration",
+            "type": "object",
+            "description": "Proxy settings. Residential proxies are recommended for sites with anti-bot protection.",
+            "editor": "proxy",
+            "default": { "useApifyProxy": true },
+            "sectionCaption": "Advanced"
+        }
+    },
+    "required": ["startUrls"]
+}

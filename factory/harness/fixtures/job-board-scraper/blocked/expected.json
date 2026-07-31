@@ -1,0 +1,7 @@
+{
+  "case": "blocked",
+  "description": "Anti-bot interstitial served instead of the listing page. A block also produces zero item matches, so classifying it BEFORE selector failure is what stops the repair loop burning attempts rewriting selectors against a challenge page. This case passes when the harness reports HTTP_BLOCK.",
+  "capturedAt": "2026-07-31",
+  "lastKnownGood": false,
+  "expect": { "kind": "signature", "failure_signature": "HTTP_BLOCK" }
+}

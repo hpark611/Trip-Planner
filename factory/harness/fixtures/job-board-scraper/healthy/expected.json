@@ -1,0 +1,64 @@
+{
+  "case": "healthy",
+  "description": "Last-known-good capture of the target listing page. This is the reference the repair loop diffs broken pages against — do not edit it without re-verifying every other case.",
+  "capturedAt": "2026-07-31",
+  "lastKnownGood": true,
+  "expect": { "kind": "items" },
+  "items": [
+    {
+      "jobId": "j-1001",
+      "title": "Senior Data Engineer",
+      "company": "Northwind Logistics",
+      "location": "Chicago, IL",
+      "department": "Engineering",
+      "url": "https://careers.northwind.example/careers/j-1001-senior-data-engineer",
+      "salaryMin": 150000,
+      "salaryMax": 195000,
+      "employmentType": "Full-time"
+    },
+    {
+      "jobId": "j-1002",
+      "title": "Product Designer",
+      "company": "Northwind Logistics",
+      "location": "Remote (US)",
+      "department": "Design",
+      "url": "https://careers.northwind.example/careers/j-1002-product-designer",
+      "salaryMin": 120000,
+      "salaryMax": 155000,
+      "employmentType": "Full-time"
+    },
+    {
+      "jobId": "j-1003",
+      "title": "Warehouse Operations Lead",
+      "company": "Northwind Logistics",
+      "location": "Columbus, OH",
+      "department": "Operations",
+      "url": "https://careers.northwind.example/careers/j-1003-warehouse-operations-lead",
+      "salaryMin": 78000,
+      "salaryMax": 92000,
+      "employmentType": "Full-time"
+    },
+    {
+      "jobId": "j-1004",
+      "title": "Contract Technical Writer",
+      "company": "Northwind Logistics",
+      "location": "Remote (Global)",
+      "department": "Marketing",
+      "url": "https://careers.northwind.example/careers/j-1004-contract-technical-writer",
+      "salaryMin": 60,
+      "salaryMax": 85,
+      "employmentType": "Contract"
+    },
+    {
+      "jobId": "j-1005",
+      "title": "Staff Site Reliability Engineer",
+      "company": "Northwind Logistics",
+      "location": "Chicago, IL",
+      "department": "Engineering",
+      "url": "https://careers.northwind.example/careers/j-1005-staff-site-reliability-engineer",
+      "salaryMin": 185000,
+      "salaryMax": 230000,
+      "employmentType": "Full-time"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "case": "empty-state",
+  "description": "A genuine zero-result page — the site is fine, the query just matched nothing. Structurally indistinguishable from a breakage unless the extractor declares empty-state signals, which is why every actor's CONFIG must. Mis-reading this as SELECTOR_MISS is the main false-positive risk for unattended repair at portfolio scale. This case passes when the harness reports EMPTY_RESULT.",
+  "capturedAt": "2026-07-31",
+  "lastKnownGood": false,
+  "expect": { "kind": "signature", "failure_signature": "EMPTY_RESULT" }
+}
