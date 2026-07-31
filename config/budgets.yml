@@ -1,0 +1,85 @@
+# HUMAN-ONLY FILE — agents must never edit
+#
+# Budgets are CONTROLS, not alerts (research/03 §5.4). Every number here is enforced by
+# plain code that terminates the session — never by agent judgment. If an agent finds a
+# budget too tight, the correct action is to stop and write a proposal into
+# state/DECISIONS.md. It is never to proceed "just this once".
+#
+# Starting posture: $0 autonomous spend. Everything that costs money outside of model
+# tokens and CI minutes is human-approved, one transaction at a time.
+
+version: 1
+last_reviewed: 2026-07-31
+currency: USD
+
+# ---------------------------------------------------------------------------
+# Token budgets — the meltdown-loop defence. A session that hits its cap EXITS.
+# It does not summarise-and-continue; the whole point of the cron boundary is that no
+# session ever accumulates a 6,000-turn horizon (research/03 §3).
+# ---------------------------------------------------------------------------
+tokens:
+  per_session:
+    soft_limit: 400000     # write state, wrap up, prepare to exit
+    hard_limit: 600000     # terminate immediately; partial work stays on the branch
+  per_session_wall_clock_minutes:
+    soft_limit: 35
+    hard_limit: 50
+  daily_total:
+    soft_limit: 1500000    # across all agents and all workflows in a UTC day
+    hard_limit: 2000000    # further scheduled sessions are skipped, founder is paged
+  on_hard_limit: terminate_session_and_open_issue
+
+# ---------------------------------------------------------------------------
+# Spend caps — money leaving the company.
+# autonomous_* is what an agent may move with no human in the loop.
+# ---------------------------------------------------------------------------
+spend:
+  autonomous_per_transaction_usd: 0.00
+  autonomous_daily_usd: 0.00
+  autonomous_monthly_usd: 0.00
+
+  # Ceilings the founder is willing to approve against, one transaction at a time.
+  # These are NOT autonomous authority — they bound what a human will say yes to.
+  human_approved_per_transaction_usd: 250.00
+  human_approved_monthly_usd: 500.00
+
+  approval:
+    required_for:
+      - any outbound payment or payout, without exception
+      - any account signup or ToS acceptance
+      - any paid plan upgrade (Apify, RapidAPI, hosting, data vendors)
+      - any customer-facing price change or refund
+      - any new external counterparty
+    mechanism: >
+      Agent writes a proposal to /reports/ and appends the decision to state/DECISIONS.md
+      with status: proposed. Founder approves by merging a PR that records an approval_ref.
+      The ledger row is written only after the approval_ref exists.
+    idempotency: >
+      Every ledger row carries a UNIQUE idempotency_key. Re-running a job with the same
+      key is a no-op, not a second payment. Duplicate payment is a documented
+      vending-machine failure mode (research/03 §5.5) — the schema makes it impossible.
+
+# ---------------------------------------------------------------------------
+# Compute-cost tracking — the cost side of every margin.
+# Without this a Builder agent ships infinite negative-margin units and reports "progress".
+# ---------------------------------------------------------------------------
+cost_tracking:
+  required: true
+  rules:
+    - Every session appends its token cost to data/metrics.db via scripts/session_cost.py
+      (unit_id='org'). A session that exits without doing this is a defect — the Supervisor
+      reports it.
+    - Every unit's production_cost_usd accumulates the amortised build/repair token cost
+      of that unit. Attribution beats precision — guessing zero is the failure mode.
+    - Every unit's compute_cost_usd is ingested from the platform (Apify compute units,
+      CI minutes, hosting) daily. Never estimated.
+    - The Builder's KPI is contribution margin per unit
+      (revenue_usd - compute_cost_usd - production_cost_usd), never units shipped.
+    - Org-level kill criterion — PLAN §5 — any month where token + compute spend exceeds
+      that month's revenue after month 4 forces a shrink to the best surface until
+      margin-positive.
+  model_pricing_usd_per_mtok:
+    # Used by scripts/session_cost.py when a caller passes tokens instead of est_usd.
+    # Founder updates these when pricing changes; agents must not.
+    default_input: 3.00
+    default_output: 15.00

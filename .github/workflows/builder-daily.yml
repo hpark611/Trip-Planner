@@ -1,0 +1,114 @@
+# Builder — daily 08:00 UTC. Builds and repairs units; proposes via PR, never pushes.
+# Two hours after the Analyst, so the Builder starts from a report it did not write.
+# Scope is bounded by config/limits.yml: max 5 new actors/week, hard cap of 15 published
+# until the auto-repair gate passes, 100% human review of the first 10 units.
+# Priority order is deliberate: REPAIR BEFORE BUILD. Maintenance is the moat (PLAN §1).
+name: builder-daily
+
+on:
+  workflow_dispatch:
+  # ---------------------------------------------------------------------------
+  # enable after founder review
+  # schedule:
+  #   - cron: "0 8 * * *"   # daily 08:00 UTC — after ingest (02:00) and Analyst (06:00)
+  # ---------------------------------------------------------------------------
+
+permissions:
+  contents: write        # branch only
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: factory-builder
+  cancel-in-progress: false   # writes do not parallelise (research/03 §3)
+
+jobs:
+  builder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50    # hard wall-clock bound (config/budgets.yml)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Restore databases from the latest ingest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+          latest=$(gh run list --workflow metrics-ingest.yml --status success \
+                     --limit 1 --json databaseId --jq '.[0].databaseId')
+          [ -n "$latest" ] && gh run download "$latest" --name "factory-db" --dir data || true
+          python3 scripts/init_db.py
+
+      - name: Backpressure check — too many open agent PRs means stop building
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list --state open --search "head:agent/" --json number --jq 'length')
+          echo "open agent PRs: $open"
+          if [ "$open" -ge 6 ]; then       # sessions.max_prs_open_by_agents
+            echo "::error::Open agent PR limit reached (config/limits.yml). Founder review needed."
+            exit 1
+          fi
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run the Builder session
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          claude -p "$(cat <<'PROMPT'
+          You are the Builder. Read CLAUDE.md and follow the Builder checklist exactly.
+          Boot cold from state/BRIEF.md, state/DECISIONS.md (tail), the newest
+          reports/daily-*.md, and data/metrics.db. Do not trust any memory of prior work.
+
+          Priority order, strictly:
+          1. Repair anything the Analyst flagged as failing (repair before build).
+          2. Only if nothing is broken: build ONE unit, within the caps in
+             config/limits.yml. Check the published count with a query before you start.
+          3. Register the unit in the `units` table and record its production cost.
+
+          Never edit config/. Never publish beyond the caps. Never move money. Never
+          traverse our own store/affiliate links — HEAD only, on our own URLs. Finish by
+          appending a DECISIONS.md entry with rationale and reversal instructions, then stop.
+          PROMPT
+          )" \
+            --permission-mode dontAsk \
+            --allowedTools "Read,Grep,Glob,Edit,Write(actors/**),Write(alerts/**),Write(factory/**),Write(state/DECISIONS.md),Write(reports/**),Bash(python3 scripts/*),Bash(sqlite3:*),Bash(npm test:*),Bash(git:*)"
+
+      - name: Book the session cost
+        if: always()
+        run: python3 scripts/session_cost.py --tokens "${CLAUDE_SESSION_TOKENS:-0}" --role builder
+
+      - name: Open a PR with the work
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: agent/builder-${{ github.run_id }}
+          base: main
+          title: "Builder: daily unit work"
+          commit-message: "builder: daily unit work"
+          body: |
+            Automated Builder session. **Propose, don't push** — this PR is the proposal.
+
+            Founder checklist before merging:
+            - [ ] Within `config/limits.yml` caps (new actors/week, total published)
+            - [ ] Unit registered in `units` with a real `niche`
+            - [ ] `production_cost_usd` booked
+            - [ ] Source ToS covered by `config/allowlist.yml`
+            - [ ] `state/DECISIONS.md` entry has rationale **and** reversal instructions
+          add-paths: |
+            actors/**
+            alerts/**
+            factory/**
+            reports/**
+            state/DECISIONS.md
+          delete-branch: true

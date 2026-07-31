@@ -1,0 +1,33 @@
+# Databases are rebuilt from data/schema.sql by scripts/init_db.py.
+# The schema and the scripts are the artifacts; the data comes from ingest.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+*.egg-info/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets — credentials live in GitHub Actions secrets, never in the repo
+.env
+.env.*
+!.env.example
+
+# Apify / scraper local run storage
+storage/
+apify_storage/
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

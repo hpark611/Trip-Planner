@@ -1,0 +1,66 @@
+# Market health — monthly, 1st at 03:00 UTC. Plain code, no LLM (PLAN §4).
+# Snapshots the public Apify store and compares payout-pool growth against catalog growth.
+# This is hypothesis H2's tripwire: pool <5%/mo while catalog >10%/mo means the beachhead
+# thesis is broken. The workflow MEASURES and REPORTS; the strategy call is the founder's.
+name: market-health-monthly
+
+on:
+  workflow_dispatch:
+  # ---------------------------------------------------------------------------
+  # enable after founder review
+  # schedule:
+  #   - cron: "0 3 1 * *"   # monthly, 1st at 03:00 UTC
+  # ---------------------------------------------------------------------------
+
+permissions:
+  contents: write        # branch only
+  pull-requests: write
+  issues: write          # the tripwire pages the founder by opening an issue
+
+concurrency:
+  group: factory-market-health
+  cancel-in-progress: false
+
+jobs:
+  market-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Snapshot the public Apify store and build the report
+        # No credentials: api.apify.com/v2/store is public. Deliberately so — this monitor
+        # must keep working even if our own account is ever suspended.
+        run: python3 scripts/market_health.py
+
+      - name: Page the founder if the tripwire fired
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          report=$(ls -t reports/market-health-*.md | head -1)
+          if grep -q "Tripwire: FIRED" "$report"; then
+            gh issue create \
+              --title "TRIPWIRE: Apify pool growth <5%/mo while catalog >10%/mo" \
+              --label "tripwire" \
+              --body "$(printf 'H2 tripwire fired (PLAN §3, config/limits.yml apify_pool_tripwire).\n\nThis is a thesis-level signal and is a founder decision, never an agent decision.\nSee %s in the accompanying PR.\n' "$report")"
+          fi
+
+      - name: Open a PR with the snapshot and report
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: agent/market-health
+          base: main
+          title: "Market health: monthly Apify pool vs catalog"
+          commit-message: "market-health: monthly snapshot and tripwire evaluation"
+          body: |
+            Monthly market-health monitor (PLAN §4, hypothesis H2).
+            Snapshot committed to `datasets/market-health/`; report in `reports/`.
+            If the tripwire fired, a `tripwire`-labelled issue was opened alongside this PR.
+          add-paths: |
+            datasets/market-health/**
+            reports/**
+          delete-branch: true

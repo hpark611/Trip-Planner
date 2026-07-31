@@ -1,0 +1,112 @@
+# Supervisor — weekly, Friday 09:00 UTC. The Goodhart hunt.
+# Its job is to ask "what got worse while this got better?" and to audit that the rules
+# actually held: unapproved outflows, missing session-cost rows, caps quietly exceeded,
+# config/ touched by an agent. It flags; it cannot override a cap or change a limit.
+# Its report is what the founder reads in the ~30-60 minute weekly board meeting.
+name: supervisor-weekly
+
+on:
+  workflow_dispatch:
+  # ---------------------------------------------------------------------------
+  # enable after founder review
+  # schedule:
+  #   - cron: "0 9 * * 5"   # weekly Friday 09:00 UTC — ahead of the founder's weekly loop
+  # ---------------------------------------------------------------------------
+
+permissions:
+  contents: write        # branch only
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: factory-supervisor
+  cancel-in-progress: false
+
+jobs:
+  supervisor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # needs history to audit what agents changed this week
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore databases from the latest ingest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+          latest=$(gh run list --workflow metrics-ingest.yml --status success \
+                     --limit 1 --json databaseId --jq '.[0].databaseId')
+          [ -n "$latest" ] && gh run download "$latest" --name "factory-db" --dir data || true
+          python3 scripts/init_db.py
+
+      - name: Hard audit — these checks are code, not judgment
+        run: |
+          set -e
+          echo "## Unapproved outflows (must be empty)"
+          sqlite3 data/ledger.db "SELECT * FROM unapproved_outflows;" | tee /tmp/unapproved.txt
+          if [ -s /tmp/unapproved.txt ]; then
+            echo "::error::Outbound money without an approval_ref. Page the founder."
+            exit 1
+          fi
+          echo "## Days in the last 7 with no session-cost row"
+          sqlite3 data/metrics.db \
+            "SELECT date FROM metrics_daily WHERE unit_id='org' AND date >= date('now','-7 day');"
+          echo "## config/ changes by non-founder commits this week"
+          git log --since="7 days ago" --name-only --pretty=format:"%h %an" -- config/ | tee /tmp/config_changes.txt
+          if [ -s /tmp/config_changes.txt ]; then
+            echo "::warning::config/ changed this week — verify every commit is the founder's."
+          fi
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run the Supervisor session
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude -p "$(cat <<'PROMPT'
+          You are the Supervisor. Read CLAUDE.md and follow the Supervisor checklist exactly.
+          Boot cold from state/, the week's reports/, git log for the week, and data/*.db.
+
+          Your primary job is the Goodhart hunt: for every metric that improved this week,
+          find what got worse. Project Vend's CEO agent cut discounts 80% while tripling
+          refunds; assume the same substitution is happening here and go looking for it.
+
+          Also audit compliance, with a query or a git command as evidence for each:
+          caps in config/limits.yml respected; every circuit breaker evaluated and its
+          status stated; session-cost rows present for every active day; no unapproved
+          outflows; config/ untouched by agents; hypotheses in state/HYPOTHESES.md past
+          their readout date closed out.
+
+          You flag; you never override a cap or edit config/. Write
+          reports/weekly-$(date -u +%F).md, ending with a short "founder decisions needed"
+          list, then stop.
+          PROMPT
+          )" \
+            --permission-mode dontAsk \
+            --allowedTools "Read,Grep,Glob,Bash(sqlite3:*),Bash(git log:*),Bash(git diff:*),Bash(python3 scripts/*),Write(reports/**)"
+
+      - name: Book the session cost
+        if: always()
+        run: python3 scripts/session_cost.py --tokens "${CLAUDE_SESSION_TOKENS:-0}" --role supervisor
+
+      - name: Open a PR with the weekly report
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: agent/supervisor-weekly
+          base: main
+          title: "Supervisor weekly report"
+          commit-message: "supervisor: weekly report and compliance audit"
+          body: |
+            Weekly Goodhart hunt and compliance audit. This is the founder's board-meeting
+            input: read it, merge/reject open agent PRs, update `state/BRIEF.md`,
+            spot-check two published units against their `metrics_daily` rows.
+          add-paths: |
+            reports/**
+          delete-branch: true

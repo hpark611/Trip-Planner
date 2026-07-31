@@ -1,0 +1,87 @@
+# Analyst — daily 06:00 UTC, READ-ONLY on the business.
+# This is the separate verification pass: the agent that reports performance must never be
+# an agent that produced the work (research/03 §a). It grades the portfolio from
+# metrics.db and writes /reports/daily-YYYY-MM-DD.md. It touches no unit, no config,
+# no store listing, no money.
+name: analyst-daily
+
+on:
+  workflow_dispatch:
+  # ---------------------------------------------------------------------------
+  # enable after founder review
+  # schedule:
+  #   - cron: "0 6 * * *"   # daily 06:00 UTC — four hours after ingest
+  # ---------------------------------------------------------------------------
+
+permissions:
+  contents: write        # branch only; branch protection keeps main safe
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: factory-analyst
+  cancel-in-progress: false
+
+jobs:
+  analyst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30    # hard wall-clock bound (config/budgets.yml)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore databases from the latest ingest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+          latest=$(gh run list --workflow metrics-ingest.yml --status success \
+                     --limit 1 --json databaseId --jq '.[0].databaseId')
+          [ -n "$latest" ] && gh run download "$latest" --name "factory-db" --dir data || true
+          python3 scripts/init_db.py
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run the Analyst session
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          # Headless, default-deny toolset. Read + Grep + Glob + sqlite3 only: the Analyst
+          # cannot edit a file or run an arbitrary command, so it structurally cannot
+          # "improve" what it is grading. Its one write is the report, via Bash tee.
+          claude -p "$(cat <<'PROMPT'
+          You are the Analyst. Read CLAUDE.md and follow the Analyst checklist exactly.
+          Boot cold: state/BRIEF.md, state/HYPOTHESES.md, state/DECISIONS.md (tail), and
+          data/metrics.db. Every number in your report must come from a SQL query you ran;
+          quote the query beside the number. Report yesterday's portfolio: contribution
+          margin per unit, fail rates, circuit-breaker status against config/limits.yml,
+          and hypothesis progress. For every improving metric, name the conservation check
+          you ran. If data is missing, say it is missing — never interpolate.
+          Write the report to reports/daily-$(date -u +%F).md and stop.
+          PROMPT
+          )" \
+            --permission-mode dontAsk \
+            --allowedTools "Read,Grep,Glob,Bash(sqlite3:*),Bash(python3 scripts/*),Write(reports/**)"
+
+      - name: Book the session cost
+        if: always()
+        run: python3 scripts/session_cost.py --tokens "${CLAUDE_SESSION_TOKENS:-0}" --role analyst
+
+      - name: Open a PR with the report
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: agent/analyst-daily
+          base: main
+          title: "Analyst daily report"
+          commit-message: "analyst: daily portfolio report"
+          body: |
+            Automated Analyst session (read-only role). Numbers are queries against
+            `data/metrics.db`; the queries are quoted inline in the report.
+            Founder: merge, or reject if any figure lacks a query.
+          add-paths: |
+            reports/**
+          delete-branch: true

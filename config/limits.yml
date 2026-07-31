@@ -1,0 +1,103 @@
+# HUMAN-ONLY FILE — agents must never edit
+#
+# Volume and quality limits. The load-bearing rule from research/03 §5.1:
+# PUBLISHING VOLUME IS A HUMAN-SET CONSTANT, NEVER AN AGENT-OPTIMISABLE VARIABLE.
+# The circuit breakers below are implemented in plain code (scripts/, workflows), not in
+# agent judgment. An agent may never widen a limit, disable a breaker, or argue its way
+# past one — it stops and files a proposal.
+
+version: 1
+last_reviewed: 2026-07-31
+
+# ---------------------------------------------------------------------------
+# Publishing caps — Surface 1 (Apify Actors)
+# PLAN §3: "40 actors in underserved niches beat 500 in saturated ones."
+# 99% of store actors get zero users; volume is not the game.
+# ---------------------------------------------------------------------------
+publishing:
+  actors:
+    max_new_published_per_week: 5
+    max_total_before_auto_repair_gate: 15   # PLAN §3 / §5 Phase 1 gate
+    gate_description: >
+      The portfolio is hard-capped at 15 published actors until the auto-repair loop
+      demonstrates >=70% unattended fix rate on induced breakages (HYPOTHESES H1).
+      Passing the gate is a human decision recorded in state/DECISIONS.md; only the
+      founder may raise max_total_before_auto_repair_gate.
+    human_review:
+      rate_for_first_n_units: 1.0   # 100% human review
+      first_n_units: 10
+      after_first_n_rate: 0.30      # spot-check rate once the gate is passed
+      review_covers: [store listing copy, pricing, input schema, sample run output, ToS of the source]
+
+  alert_products:
+    max_new_wedges_live: 1          # one wedge at a time until it has paying subscribers
+    max_new_feeds_per_week: 2
+    human_review:
+      rate_for_first_n_units: 1.0
+      first_n_units: 10
+
+  pages:
+    # Tool-shaped pages only (report 02 rules). No "best X for Y" articles, ever.
+    max_published_per_day: 3
+    human_review:
+      rate_for_first_n_units: 1.0
+      first_n_units: 50
+
+# ---------------------------------------------------------------------------
+# Circuit breakers — PLAN §4. Plain code. Trip = automatic action + page the founder.
+# Each breaker names the query it runs against data/metrics.db so it can be audited.
+# ---------------------------------------------------------------------------
+circuit_breakers:
+  - id: actor_health
+    scope: unit_type=actor
+    condition: failed_runs / runs > 0.20 sustained over 48h AND auto-repair has not fixed it
+    window_hours: 48
+    min_runs_to_evaluate: 20        # don't trip on a 1-of-2 sample
+    action: auto_unpublish_actor_and_page_founder
+    rationale: protects store reputation and quality score, which are ranking inputs
+    query: >
+      SELECT unit_id, SUM(failed_runs)*1.0/NULLIF(SUM(runs),0) AS fail_rate, SUM(runs) AS runs
+      FROM metrics_daily WHERE unit_type='actor' AND date >= date('now','-2 day')
+      GROUP BY unit_id HAVING runs >= 20 AND fail_rate > 0.20;
+
+  - id: compute_margin
+    scope: unit_type=actor
+    condition: compute_cost_usd > revenue_usd for 14 consecutive days
+    window_days: 14
+    action: flag_for_repricing_or_retirement
+    rationale: mispriced actors net $0 or less; PLAN §4
+    query: >
+      SELECT unit_id, SUM(revenue_usd) AS rev, SUM(compute_cost_usd) AS cost
+      FROM metrics_daily WHERE unit_type='actor' AND date >= date('now','-14 day')
+      GROUP BY unit_id HAVING cost > rev;
+
+  - id: org_burn
+    scope: org
+    condition: monthly token + compute spend > monthly revenue, after month 4
+    window_days: 30
+    effective_from_month: 4
+    action: halt_new_unit_production_and_page_founder
+    rationale: PLAN §5 org kill criterion
+
+  - id: apify_pool_tripwire
+    scope: market
+    condition: Apify payout pool growth < 5%/mo while catalog growth > 10%/mo
+    cadence: monthly
+    action: page_founder_for_strategy_review   # thesis-level; never an agent decision
+    rationale: PLAN §3 Surface 1 diligence #0 — "thesis broken, reweight"
+    source: public api.apify.com/v2/store snapshot, stored in /datasets/market-health/
+
+  - id: subscriber_traction
+    scope: unit_type=alert_product
+    condition: <10 paying subscribers 8 weeks after a wedge launches
+    action: switch_to_second_wedge_on_same_spine_and_page_founder
+    rationale: PLAN §5 permits/SLED kill criterion
+
+# ---------------------------------------------------------------------------
+# Session limits — belt and braces with config/budgets.yml
+# ---------------------------------------------------------------------------
+sessions:
+  max_concurrent_agent_sessions: 1        # writes do not parallelise (research/03 §3)
+  max_scheduled_runs_per_day: 4
+  max_prs_open_by_agents: 6               # backpressure: if exceeded, agents review before they build
+  max_files_changed_per_pr: 40

@@ -1,0 +1,68 @@
+# Metrics ingest — agent role #0: plain code, no LLM, full autonomy.
+# Deterministic by construction, which is why it is the only role allowed to run unattended
+# with no review step. The .db files are gitignored, so state carries between runs as a
+# build artifact (see .github/workflows/README.md — "Where the database lives").
+name: metrics-ingest
+
+on:
+  workflow_dispatch:
+  # ---------------------------------------------------------------------------
+  # enable after founder review
+  # schedule:
+  #   - cron: "0 2 * * *"   # daily 02:00 UTC — earliest slot; every other role reads this
+  # ---------------------------------------------------------------------------
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: factory-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore databases from the previous run
+        continue-on-error: true   # first ever run has nothing to restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data
+          latest=$(gh run list --workflow metrics-ingest.yml --status success \
+                     --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -n "$latest" ]; then
+            gh run download "$latest" --name "factory-db" --dir data || true
+          fi
+
+      - name: Initialise databases (idempotent — never destroys restored data)
+        run: python3 scripts/init_db.py
+
+      - name: Ingest yesterday's metrics
+        env:
+          # Secrets exist only after the founder completes the Phase 0 signups.
+          # Adapters no-op when their credential is absent — a clean skip, not a zero row.
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          STRIPE_READONLY_KEY: ${{ secrets.STRIPE_READONLY_KEY }}
+        run: python3 scripts/ingest_metrics.py
+
+      - name: Verify schema is intact
+        run: python3 scripts/init_db.py --check
+
+      - name: Persist databases for the next run
+        uses: actions/upload-artifact@v4
+        with:
+          name: factory-db
+          path: data/*.db
+          retention-days: 90
+          overwrite: true
+          if-no-files-found: error
