@@ -1,231 +1,207 @@
-# The Factory — Founding Plan
+# The Factory — Founding Plan (v2)
 
-**Date:** 2026-07-31 · **Status:** Proposed, awaiting founder sign-off on Phase 1
-**Evidence base:** three research reports in [`/research`](./research) (rails, distribution, agent-org). Read them; they carry the citations and the unverified-claims lists.
-
----
-
-## 1. The thesis, refined
-
-The original idea: automate a consumer-serving business end-to-end by riding existing GTM
-rails (like Skyscanner rides airline supply + affiliate demand), with an agent organization —
-one agent on monetization, one on traffic, etc. — where the **factory/process is the golden
-key**, not any single site.
-
-The research confirms the thesis but forces three refinements:
-
-**Refinement 1 — the factory must produce *products*, not *content*.**
-Every channel that rewards raw content volume is dead or dying for automation: Google's
-scaled-content enforcement (50–80% traffic drops in the March 2026 core update, 71% of
-affiliate sites hit), YouTube's inauthentic-content terminations, TikTok's AI monetization
-ban, display CPMs −33% YoY. What survives everywhere is the same signature: **a unit that
-does something an LLM answer can't be** — a game you can play, a calculator you can run, a
-dataset that refreshes. The era of *pages as scale* is over; *products as scale* survives.
-Our factory stamps out small interactive products iterated against real metrics.
-
-**Refinement 2 — distribution, not production, is the constraint to design around.**
-There is no verified case of a fully agent-run business making meaningful money, and every
-documented failure stalled on distribution/monetization — never on content volume (fully
-autonomous production pipelines cost ~$0.08/edition; production was never the bottleneck).
-So we pick the beachhead by *quality of the borrowed-audience rail*, not by what's easiest
-to produce.
-
-**Refinement 3 — the org is sequential specialists on cron, not a peer committee.**
-The vending-machine literature (Vending-Bench 1/2/Arena, Project Vend 1/2) says: frontier
-agents capture ~13–17% of available value over a business-year; failures are long-horizon
-coherence collapses *uncorrelated with context size*; multi-agent scoreboards get Goodharted
-(Project Vend's CEO agent cut discounts 80% while tripling refunds). The architecture that
-survives this: bounded cron sessions booting cold from durable state, write-access separated
-by role, every decision-relevant number a tool call against a real store, human gates on
-money/accounts/publish volume.
-
-**The one-line company:** *a git repo that is a business — agents on cron produce and
-optimize small monetizable web products against a shared metrics database, riding self-serve
-supply rails and portal/search demand rails, with the founder as a weekly board meeting.*
+**Date:** 2026-07-31 · **Status:** Proposed, awaiting founder sign-off
+**v2 change:** after the founder challenged v1 for anchoring on their own two examples
+(travel, games), two divergent research passes evaluated ~30 additional business models
+matching the abstract thesis. The merged ranking changed the recommended beachhead.
+**Evidence base:** five research reports in [`/research`](./research).
 
 ---
 
-## 2. The strategy: two engines, one factory
+## 1. The thesis, refined (unchanged from v1, plus one addition)
 
-Both top-ranked opportunities from the research, run as a portfolio because their risks are
-nearly uncorrelated (portal-algorithm traffic vs. search traffic; ad rev-share vs. affiliate):
+Automate a consumer-serving, cash-flow business end-to-end by riding existing GTM rails —
+self-serve supply (APIs, affiliate networks, marketplaces) and algorithmic demand (search,
+store ranking, portals) — operated by an agent organization where the **factory/process is
+the golden key**, not any single site.
 
-### Engine A — Game Factory → CrazyGames (the beachhead; cash flow now)
+The three v1 refinements stand:
+1. **Products, not content** — every channel rewarding raw content volume is dead for
+   automation; what survives is a unit an LLM answer can't *be* (a tool, a dataset, an alert).
+2. **Distribution, not production, is the constraint** — no verified fully-agent-run
+   business exists; every failure stalled on distribution/monetization, never production.
+3. **Sequential specialists on cron, not a peer committee** — bounded sessions from durable
+   state, numbers from tool calls not memory, conservation checks on every KPI, human gates
+   on money/accounts/volume.
 
-Both research agents independently ranked this #1. Why:
-
-- **Only major channel where distribution does not depend on Google.** CrazyGames (50M+
-  monthly players) and Poki (1B plays/month) are commercially *required* to route their
-  audience to new games. No SEO sandbox, no cold start.
-- **Fully self-serve** (CrazyGames): upload HTML5 build + SDK, QA feedback in 1–2 days, no
-  exclusivity — the same build ships to every portal simultaneously. No BD, ever.
-- **Feedback loops in days, not months** — 10–50x faster than SEO. This is what makes it the
-  right *first* engine: the factory learns at the cadence of the channel.
-- **Portfolio economics fit agents exactly**: a decent casual game earns $200–$2,000/month;
-  the play is many cheap shots on goal, letting the portal's recommender find winners and
-  killing losers. Volume of *iterated, distinct* products — precisely what an agent factory
-  does and a human studio can't afford.
-- **Time to first dollar: ~4–10 weeks.**
-
-Design constraints from the research:
-- Build for the **daily-return mechanic** (Wordle/Connections-class formats are the durable
-  slice of 2026 casual play), not one-shot novelty.
-- **Instrument AI-provenance logging from day one**: Poki requires, on request, an overview
-  of creation process, prompts, and iterations. Our factory logs this natively — it's a
-  moat, since we can satisfy an audit no human-prompted "AI slop" shop can.
-- Distinct personality/polish per title — portals reject template swaps. The factory's
-  quality gate must be a real playtest loop, not a lint pass.
-- Every game carries a link back to our own portal domain — Poki pays **100% rev-share on
-  traffic you bring yourself**, so an owned portal compounds later.
-
-### Engine B — Travel Data Tools (the compounding asset; starts light, scales after A pays)
-
-The repo is named Trip-Planner for a reason — and travel turns out to be the right search
-vertical *because the rails just consolidated*: Amadeus killed self-service APIs (July 17,
-2026), Kiwi went invite-only, Skyscanner has traffic minimums, Booking.com purged small
-affiliates. **Travelpayouts (instant API token, no traffic minimum, 100+ brands incl.
-hotels at 4–7%) and Viator (activities, ~8%, API on signup) are the last zero-gate rails
-standing.** Scarcity of self-serve supply = fewer new competitors behind us.
-
-Shape (dictated by the distribution research — dataset → tool → pages, never articles):
-- **Dataset first**: continuously accumulate Travelpayouts' 48-hour cached flight-price
-  data (real demand-side search data most competitors never touch) into our own historical
-  price database. This is the proprietary data moat; it only grows with time, which is why
-  Engine B starts *now* even though its pages come later.
-- **Tools, not articles**: price-history charts, "where can I fly under $X in month Y"
-  solvers, trip-cost calculators, fare-drop alerts with email capture. Tools have 3–5% AI
-  Overview trigger rates vs ~90%+ for comparison articles, earn backlinks, and are
-  structurally uncompressible by LLM answers.
-- **Monetization weight**: hotels (4–7%) + Viator activities (8%) + eSIM/insurance
-  (Saily 15%, SafetyWing 10% + repeat-purchase) carry the P&L; flights (1.1–1.6%) are the
-  traffic hook, not the revenue.
-- **Explicitly banned output**: "best X for Y" articles — triple kill shot (95% AIO trigger,
-  named Google enforcement target, named in Amazon's 2026 AI policy).
-- Expect **6–12 months to meaningful search revenue**; Engine A funds the wait. GEO overlay
-  (statistics/citations/quotations, Bing indexing, schema) and email capture from day one.
-
-### Explicitly avoided (evidence in report 2)
-Reddit posting, TikTok, YouTube Shorts automation, article-shaped affiliate content, Amazon
-Associates as a primary rail, any single OTA as a load-bearing revenue line.
+**v2 addition — the unifying insight from the divergent passes:**
+Across every surviving model, the factory's core competence turns out to be the same thing:
+**building and continuously maintaining data plumbing — collectors, normalizers, change
+detectors, alerting spines.** Schema-unstable feeds, long-tail enumeration, freshness
+maintenance: work that defeats human operators economically and that agents do natively.
+One artifact class monetizes on multiple surfaces: sold directly to developers/agents
+(Apify), powering consumer surfaces (job boards, alert products, travel tools), and
+compounding into proprietary datasets. **The maintenance IS the moat.**
 
 ---
 
-## 3. The org: repo-as-company
+## 2. The merged ranking (all five reports, ~30 models evaluated)
+
+Scored on: self-serve supply · self-serve demand rail · agent structural edge · payout
+economics · time to first dollar · platform/policy risk.
+
+| # | Model | First $ | Revenue shape | Why it ranks here |
+|---|---|---|---|---|
+| 1 | **Apify Actor factory** (scrapers/data-tools marketplace) | days–weeks | usage-based, recurring, 80% share | Most LLM-tractable artifact of anything surveyed; self-serve publish, no AI policy; store ranks on Google long-tail AND serves AI-agent demand via MCP; documented catalog/cross-discovery effect; per-SKU telemetry in days. Kill risk: maintenance treadmill → the auto-repair loop is the make-or-break prototype. |
+| 2 | **Programmatic niche job boards** (ATS public endpoints + CPC backfill + email alerts) | 4–8 wks | CPC from click one + email asset | Best self-serve supply story found: Greenhouse/Lever/Ashby/Workable/Recruitee/Personio endpoints need no key, no account. Long-tail enumeration + normalization is the clearest agent edge in the program. Proven solo benchmark $2.3k/mo @ 99% margin; no single counterparty can terminate. |
+| 3 | **Gov-data alert subscriptions** (SAM.gov contracts, FDA/NHTSA recalls, H-1B salary data) | 2–6 wks | $19–49/mo recurring | Zero gatekeepers (statutory publication); zero platform-termination risk; AIO-proof (saved searches behind login); needs 10 paying users, not 25k pageviews. Narrower TAM, US-only. |
+| 4 | **Web games → CrazyGames** (v1's beachhead) | 4–10 wks | portal ad rev-share | Still excellent: only consumer channel where the platform must bring the audience; days-to-feedback. Demoted because the quality bar ("distinct personality, polish") is a harder automation problem than data-plumbing correctness, revenue is portal-mediated, and it shares no factory competence with 1–3. Kept as the uncorrelated hedge. |
+| 5 | **Travel data tools** (Travelpayouts/Viator, v1's Engine B) | months (6–12 to meaningful) | affiliate 4–8% | Rails scarcity still real (last zero-gate travel APIs). Dataset accumulation is nearly free to run now; pages come later. Kept as a dataset option, not an engine. |
+| 6 | eSIM/VPN comparison; crypto alerts (20–70% lifetime, pending jurisdiction check); FCC broadband lookup (pending ISP payout verification); Shopify/Forge (1–2 concentrated bets, not factory plays); VS Code / Obsidian probes | — | — | Bench. Each has one gating unknown or wrong clock. |
+
+**Rejected with dispositive evidence** (see reports 4–5): mobile app stores (Apple's June
+2026 rule authorizes removing AI-generated low-engagement apps), Amazon price tracking
+(cold-start impossible since May 2026), Etsy, AI music, Adobe Stock, Steam cheap games
+(median $249), Chrome Web Store (median 9 users), Gumroad, GPT Store (invite-only),
+lead-gen (TCPA class-action tail risk), pharmacy (GoodRx ToS forbids comparison), bank
+rates (YMYL), real estate (MLS licensing moat), sportsbooks (38-state licensing), event
+tickets (Ticketmaster pays $0.30/sale), UK energy (Ofgem accreditation),
+browser-extension price trackers (Honey fallout), streaming availability (structurally
+capped), article-shaped affiliate anything.
+
+---
+
+## 3. Recommended strategy: one competence, three surfaces
+
+**The factory builds data plumbing. It monetizes the same competence on three surfaces,
+sequenced by time-to-cash:**
+
+### Surface 1 — Apify Actor portfolio (beachhead, weeks 1–6)
+Ship useful, well-documented Actors (scrapers, feed normalizers, monitors) to Apify Store.
+Pay-per-result pricing. Every Actor is MCP-exposed (pre-positioned for agent-commerce
+rails at zero marginal cost) and cross-listed to RapidAPI as a platform hedge.
+- **Proof-point #1 (before scaling past ~15 Actors): the auto-repair loop** — agent
+  detects a broken Actor from failed-run signatures, diagnoses, patches, redeploys, and
+  verifies. If this works, the maintenance treadmill becomes our moat instead of our
+  ceiling. If it doesn't, we cap the portfolio small and reweight to Surfaces 2–3.
+- **Diligence task #0:** scrape Apify Store ourselves (public store-analyzer Actors exist)
+  to build the real earnings distribution before over-committing. The 98-Actors case study
+  is Apify's own marketing and withheld revenue.
+
+### Surface 2 — One niche job board (first consumer surface, weeks 4–10)
+The ATS-crawling Actors from Surface 1 *are* the supply side of a job board — the same
+artifact earns twice. Pick one niche (criteria: high ATS coverage, employer demand proven
+by backfill CPC rates, low incumbent quality), publish with JobPosting JSON-LD for Google
+for Jobs, monetize backfill CPC from click one, build the email-alert list as the durable
+asset. Ship search + alerts only — no AI candidate scoring (EU AI Act high-risk category).
+
+### Surface 3 — Gov-data alert product (recurring revenue, weeks 8–16)
+One alerting spine, two feeds to start (federal contract matches by NAICS/keyword;
+FDA/NHTSA recall alerts by product category). Free tier + $19–29/mo saved-search tier via
+Stripe. Same collectors-and-change-detection competence; revenue recurring by construction;
+zero platform risk.
+
+### Options held, not built now
+- **Travel dataset accumulator** (from v1): keep the cheap daily job accumulating
+  Travelpayouts price-history into `/datasets/` — it compounds silently and keeps the
+  travel-tools option alive at ~zero cost. Founder already asked for Travelpayouts/Viator
+  signups; still worth doing.
+- **Games**: the uncorrelated hedge. Revisit at Phase 3 if founder wants a consumer-fun
+  bet; the v1 games plan is preserved in git history and report 1/2.
+- **Crypto alerts**: pending a jurisdiction/eligibility check (single gating question).
+- **FCC broadband lookup**: pending verification of a self-serve ISP affiliate rail.
+
+---
+
+## 4. The org: repo-as-company (unchanged from v1, targets updated)
 
 ```
-/factory/          # Engine A: game templates, engine wrappers, build pipeline, playtest harness
-/games/<slug>/     # one directory per shipped game (build + provenance log + metrics ref)
-/site/             # Engine B: the travel tools site (static + client-side JS tools)
-/datasets/         # accumulated price history, eSIM pricing tables, etc.
-/data/metrics.db   # SQLite fact table: one row per unit (game or URL) per day
+/factory/          # actor templates, build+test+deploy pipeline, AUTO-REPAIR loop
+/actors/<slug>/    # one dir per published Actor (source + provenance + metrics ref)
+/boards/<niche>/   # job-board site(s): crawler config, normalizer, JSON-LD templates
+/alerts/           # alerting spine + feed adapters (SAM.gov, openFDA, NHTSA)
+/datasets/         # accumulated price history and other compounding data
+/data/metrics.db   # SQLite: one row per unit (actor/page/alert-product) per day
 /data/ledger.db    # every $ in/out, idempotency keys, approval refs
 /config/           # HUMAN-ONLY (hook-enforced): allowlist.yml, budgets.yml, limits.yml
-/state/            # BRIEF.md (OKRs), DECISIONS.md (append-only), HYPOTHESES.md (experiments)
+/state/            # BRIEF.md (OKRs), DECISIONS.md (append-only), HYPOTHESES.md
 /reports/          # analyst dailies, supervisor weeklies
-/research/         # evidence base (this round + future rounds)
+/research/         # evidence base
 ```
 
-### Agents and cadence — start with ONE, split on evidence
+Agent roster, cadence, and the eight non-negotiable rules from v1 apply unchanged
+(cron sessions cold-booting from repo state; every number a tool call; read-only Analyst;
+conservation checks on every KPI — Builder's metric is **contribution margin per unit**
+including token + compute costs, never units shipped; PRs not pushes; human-only money/
+signups/config; no traversing our own affiliate links; circuit breakers in plain code).
 
-Per Anthropic's guidance (and the write-conflict rule), we do **not** start with a peer
-committee. Phase 1 runs a single Builder agent plus deterministic ingest. Specialist roles
-activate only when their trigger fires:
-
-| Agent | Cadence | Mandate | Activates when |
-|---|---|---|---|
-| Metrics ingest (plain code, no LLM) | daily | pull portal stats, GSC, GA, affiliate APIs → metrics.db | day 1 |
-| **Builder** | daily session | build/iterate games (later: tools), open PRs, log provenance | day 1 |
-| Analyst (**read-only**) | daily | grade the portfolio from metrics.db; never touches production | first game live |
-| Growth | weekly | portal submission optimization, cross-portal distribution, site SEO/GEO | 3+ games live |
-| Monetization | weekly | placement/pricing experiments, program proposals (joins are human-only) | first revenue |
-| Supervisor | weekly | Goodhart hunt ("what got worse while this improved?"), weekly report | 2+ agents active |
-
-Rules that are not up for debate (each traces to a documented failure):
-1. **Cron sessions booting cold from repo state; no always-on loops** (meltdown-loop defense).
-2. **Every decision-relevant number is a tool call against metrics.db/ledger.db** — the
-   toolset must make guessing impossible (Project Vend's below-cost pricing).
-3. **The agent that grades work never produced it** (hallucinated-progress defense).
-4. **Every KPI ships with a conservation check** (Seymour's refunds-for-discounts swap):
-   e.g., Builder's metric is *contribution margin per unit* (revenue − token/production
-   cost), never units shipped.
-5. **Agents propose via PR; humans merge money-adjacent and volume-threshold changes.**
-6. **Human-only, always**: payments/payouts, account signups (ToS acceptance is a legal
-   act), /config/ edits, new external counterparties, public communications.
-7. **No agent ever clicks our own affiliate links** (indistinguishable from click fraud);
-   link checks are HEAD-only against our own URLs.
-8. **Circuit breakers are plain code, not agent judgment**: publish caps, spend caps
-   (per-session + daily, terminate not alert), cohort-indexation halt for Engine B.
-
-### The founder's job (~60 min/week + approvals)
-Weekly board meeting: read supervisor report → merge/reject PRs → set next week's OKRs in
-`BRIEF.md` → spot-check 2 games and 3 pages. Plus one-time account signups (below).
+New unit-specific circuit breakers:
+- **Actor health:** failed-run rate above threshold for >48h with auto-repair unable to fix
+  → auto-unpublish and page the founder (protects store reputation and quality score).
+- **Compute margin:** any Actor whose Apify compute cost exceeds revenue for 14 days →
+  auto-flag for repricing or retirement (mispriced Actors net $0).
+- **Job board:** stale-posting rate (dead apply links) above threshold → crawl frequency
+  escalation, then delisting; staleness is what kills job boards' Google standing.
 
 ---
 
-## 4. Roadmap
+## 5. Roadmap
 
-### Phase 0 — Incorporate the repo (week 1)
-- Scaffold the directory structure, `CLAUDE.md` operating procedures, config files,
-  metrics/ledger schemas, provenance-logging harness, GitHub Actions cron skeleton.
-- **Founder tasks (human-only)**: register CrazyGames developer account; register
-  Travelpayouts, Viator, SafetyWing accounts; buy the portal domain. ~2 hours total.
-- **Verification sprint** (unverified high-stakes claims, from an unrestricted network):
-  CrazyGames standard rev-share (the #1 number), Poki AI-provenance policy text, Amazon
-  Associates AI clauses (before ever touching it), Travelpayouts Live Search threshold.
+### Phase 0 — Incorporate (week 1)
+- Scaffold repo structure, CLAUDE.md procedures, configs, metrics/ledger schemas,
+  GitHub Actions cron skeleton.
+- **Founder tasks (human-only, ~2h):** Apify account + payout details; Travelpayouts,
+  Viator signups (dataset option); Stripe account (for Surface 3); RapidAPI account.
+- **Verification sprint** (from an unrestricted network): Apify store earnings
+  distribution (scrape it); ATS endpoint ToS ×6; Adzuna partner-program terms; Jooble
+  affiliate signup; crypto-affiliate jurisdiction check; CrazyGames rev-share (keeps the
+  hedge priced).
 
-### Phase 1 — First shots on goal (weeks 2–6)
-- Builder produces **3–5 distinct daily-return-mechanic games**, each through the playtest
-  harness, each with provenance logs, each submitted to CrazyGames + itch.io simultaneously.
-- Metrics ingest live from first submission (portal stats → metrics.db).
-- Success gate: ≥1 game through Full Launch; first portal revenue accruing.
-- Engine B in background: price-history accumulation job starts writing `/datasets/` daily
-  (zero pages published — the dataset compounds silently).
+### Phase 1 — Beachhead + proof point (weeks 2–6)
+- Ship first 10–15 Actors across 3 categories (ATS/job feeds; gov feeds; general-demand
+  scrapers chosen from store-gap analysis). Pay-per-result pricing, MCP-exposed,
+  cross-listed to RapidAPI.
+- **Build and prove the auto-repair loop on deliberately broken Actors.**
+- Success gate: first paid runs; auto-repair fixes ≥70% of induced breakages unattended.
 
-### Phase 2 — Iterate what the data says (weeks 6–12)
-- Analyst activates; kill/iterate/replicate decisions from real retention + RPM data.
-- Scale to ~2 new games/week *only if* margin per game is positive including token costs.
-- First €100 CrazyGames payout expected in this window.
-- Poki submission attempt with our provenance logs once we have a >3-min-retention title.
+### Phase 2 — Consumer surfaces (weeks 4–12, overlapping)
+- Niche selection for the job board (data-driven, from Surface 1 crawl coverage);
+  launch board #1 with backfill CPC + JobPosting schema + weekly alert emails.
+- Alerting spine + first gov feed; first Stripe subscribers.
+- Analyst agent activates; kill/iterate/replicate from metrics.db.
 
-### Phase 3 — Second engine ignition (months 3–6)
-- With Engine A cash-flowing and 60–90 days of proprietary price history accumulated:
-  launch the travel tools site — 3 tools, ≤20 pages, index-gated, email capture, GEO overlay.
-- Growth + Monetization agents activate. eSIM/insurance comparison tables added only with
-  live-maintained pricing data.
-- Own game-portal domain launches (the Poki 100%-rev-share bridge + owned ad inventory).
+### Phase 3 — Compound or diversify (months 3–6)
+- Scale what the data says: more Actors vs. board #2 vs. second alert feed.
+- Decide the hedge: games experiment, travel tools launch (on 90+ days of accumulated
+  price data), or neither.
+- Own-domain "actor directory" pages for SEO long-tail (tool-shaped, per report 2's
+  surviving-format rules).
 
-### Phase 4 — The factory as the product (month 6+, only if Phases 1–3 hit gates)
-- Replicate the playbook into an adjacent vertical, or license/spin the factory itself.
-- Decision made then, with data — not now.
-
-### Kill criteria (pre-committed, so we don't rationalize later)
-- **Engine A**: if after 8 shipped games no title clears $100/month or CrazyGames rejects
-  >80% of submissions → the quality-gate thesis is wrong; halt and rethink before game 9.
-- **Engine B**: if cohort indexation <50% after two cohorts, or zero affiliate revenue by
-  month 6 of pages being live → freeze publishing, keep the dataset, reassess.
-- **Org**: if any month's total token spend exceeds that month's revenue after month 4 of
-  Phase 2 → shrink to the single best-performing unit until margin-positive.
+### Kill criteria (pre-committed)
+- **Apify:** if by end of month 2 the scraped store-earnings distribution shows median
+  active-Actor revenue below token+compute cost, or auto-repair proof fails → cap at 15
+  Actors, reweight to Surfaces 2–3.
+- **Job board:** if board #1 shows <$200/mo run-rate by week 12 or Google for Jobs
+  indexation fails → try one different niche with existing crawlers, then stop at two.
+- **Alerts:** if <10 paying subscribers within 8 weeks of launch → keep free tier as
+  list-builder, stop feature investment.
+- **Org:** if any month's total token+compute spend exceeds that month's revenue after
+  month 4 → shrink to the single best-performing surface until margin-positive.
 
 ---
 
-## 5. Targets (honest, evidence-anchored)
+## 6. Targets (honest)
 
 | Milestone | Target | Basis |
 |---|---|---|
-| First revenue accruing | week 4–8 | CrazyGames QA 1–2 days; 4–10 weeks to first dollar (research §1) |
-| First payout ≥ €100 | month 2–3 | CrazyGames threshold + NET 60 |
-| $500–1,500/month | month 4–6 | 4–8 live games × $100–300 median (below the optimistic $500–3k single-source figure) |
-| $3–8k/month | month 9–12 | game portfolio + first travel-tool affiliate revenue + owned portal ads |
+| First revenue accruing | week 2–4 | Apify pay-per-result; no deal cycle |
+| First payout | month 2 | $20 PayPal / $100 bank thresholds |
+| $500–1,500/mo | month 3–5 | Actor portfolio + job-board CPC + first subs |
+| $3–8k/mo | month 9–12 | compounding catalog + 1–2 consumer surfaces |
 
-Prior to hold in mind: frontier agents captured 13–17% of available value in the cleanest
-benchmark we have. Targets assume the *system* (bounded sessions + real metrics + human
-board) outperforms a raw agent, which is the entire bet of the architecture.
+Held prior: frontier agents captured 13–17% of available value in the cleanest benchmark.
+The bet remains that the *system* (bounded sessions + real metrics + human board) beats a
+raw agent. Numbers above are set below the marketing-sourced figures in the research.
 
 ---
 
-## 6. Immediate next actions
+## 7. Decision points for the founder
 
-1. Founder: approve this plan (or redline it) — especially the two-engine choice and kill criteria.
-2. Founder: the ~2 hours of account signups in Phase 0 (agents cannot legally do these).
-3. Agents: scaffold Phase 0 repo structure + verification sprint on the flagged claims.
-4. Agents: first game design brief + playtest harness spec for founder review.
+1. **Approve the v2 engine change** (Apify beachhead + job board + gov alerts; games and
+   travel demoted to options) — or keep v1's games beachhead. Both are defensible; v2 has
+   faster cash, one shared competence, and lower policy risk; v1 has the stronger pure
+   consumer story.
+2. Account signups (Phase 0 list).
+3. Jurisdiction facts needed for the bench options: your tax residence / entity country
+   determines crypto-affiliate eligibility and lead-gen exposure (we rejected lead-gen
+   regardless).
